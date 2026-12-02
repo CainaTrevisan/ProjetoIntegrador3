@@ -14,20 +14,28 @@ extern "C"
 
 #include "cSMP3011.h"
 #include "CBMP280.h"
+#include "CI2C.h"
 #include "button.h"
 #include "buzzer.h"
 
+
 #define LED_PIN  gpio_num_t::GPIO_NUM_16  
 
+//------------------------------------------------
+// Limits
+//------------------------------------------------
 #define P1_MAX_PSI     1.0f
 #define P2_MAX_PSI    14.0f
 #define TEMP_MAX_C    40.0f
+
+// HYSTERESIS
 #define P_HYST         0.2f
 #define T_HYST         0.2f
 
 //  PROTOTYPE
 void statusLedTask     (void *pvParameters);
 
+// Alarm is a buzzer when limit is crossed
 static void updateAlarm(bool on, cSMP3011 &smp, CBMP280 &bmp, Buzzer &buzzer)
 {
     static bool alarm = false;
@@ -43,13 +51,22 @@ static void updateAlarm(bool on, cSMP3011 &smp, CBMP280 &bmp, Buzzer &buzzer)
     buzzer.set(alarm);
 }
 
-static lv_obj_t *createLabel(lv_obj_t *parent, lv_coord_t y)
+// Create LVGL Labels
+static lv_obj_t *createMeasurementLabel(lv_obj_t *parent, lv_coord_t y)
 {
     lv_obj_t *lbl = lv_label_create(parent);
     lv_label_set_text(lbl, "");             
     lv_obj_set_width(lbl, LCD_H_RES);
     lv_obj_align(lbl, LV_ALIGN_TOP_MID, 0, y);  
     return lbl;
+}
+
+static lv_obj_t *createOffLabel(lv_obj_t *parent) {
+    lv_obj_t *lblOff = lv_label_create(parent);
+    lv_label_set_text(lblOff, "OFF");
+    lv_obj_center(lblOff);
+    lv_obj_add_flag(lblOff, LV_OBJ_FLAG_HIDDEN);
+    return lblOff;
 }
 
 extern "C" void app_main() 
@@ -74,21 +91,18 @@ extern "C" void app_main()
     //------------------------------------------------
     displayInit();
     
-    //------------------------------------------------
-    // Create Labels
-    //------------------------------------------------
     lvgl_port_lock(portMAX_DELAY);
     lv_obj_t *scr = lv_disp_get_scr_act(NULL);
-        
-    lv_obj_t *lblPressure     = createLabel(scr, 0);
-    lv_obj_t *lblTemperature  = createLabel(scr, 16);
-    lv_obj_t *lblPressure2    = createLabel(scr, 32);
-    lv_obj_t *lblTemperature2 = createLabel(scr, 48);
+    
+    // Create Labels for Mode ON
+    lv_obj_t *lblPressure     = createMeasurementLabel(scr, 0);
+    lv_obj_t *lblTemperature  = createMeasurementLabel(scr, 16);
+    lv_obj_t *lblPressure2    = createMeasurementLabel(scr, 32);
+    lv_obj_t *lblTemperature2 = createMeasurementLabel(scr, 48);
 
-    lv_obj_t *lblOff = lv_label_create(scr);
-    lv_label_set_text(lblOff, "OFF");
-    lv_obj_center(lblOff);
-    lv_obj_add_flag(lblOff, LV_OBJ_FLAG_HIDDEN);
+    // Create label for Mode OFF
+    lv_obj_t *lblOff = createOffLabel(scr);
+    
     lvgl_port_unlock();
 
     while(1)
@@ -104,6 +118,7 @@ extern "C" void app_main()
 
         lvgl_port_lock(0);
 
+        // Sets hidden flag for measurement labels when Mode is OFF 
         for (lv_obj_t *lbl : readings) {
             if (on) lv_obj_clear_flag(lbl, LV_OBJ_FLAG_HIDDEN);
             else    lv_obj_add_flag(lbl, LV_OBJ_FLAG_HIDDEN);

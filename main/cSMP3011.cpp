@@ -22,10 +22,8 @@ void cSMP3011::poll()
     uint8_t PressSensorBuffer[6];
     if( !i2c.receive(SMP3011_ADDRESS, (uint8_t *)(&PressSensorBuffer), sizeof(PressSensorBuffer)))
     {
-        ESP_LOGE("SMP3011", "read failed");
         return;
     }
-    ESP_LOGI("SMP3011", "status 0x%02X", PressSensorBuffer[0]);
 
     if((PressSensorBuffer[0]&0x20) == 0)   // Bit5 do status está em 0 significa que a conversão está pronta
     {              

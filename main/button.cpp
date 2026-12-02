@@ -24,7 +24,8 @@ Button::Button(gpio_num_t pin) : pin(pin) {
 bool Button::isOn()
 {
     if (!on) return false;
-    return (xTaskGetTickCount() - lastPress) < pdMS_TO_TICKS(TIMEOUT_MS);
+    TickType_t last = lastPress;
+    return (xTaskGetTickCount() - last) < pdMS_TO_TICKS(TIMEOUT_MS);
 }
 
 void Button::onClick()
