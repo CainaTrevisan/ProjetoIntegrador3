@@ -3,12 +3,11 @@
 
 #define BMP280_ADDRESS		0x76
 
-
-#define BMP280_ID				0xD0
-#define BMP280_CALIBRATION		0x88
-#define BMP280_OVERSAMPLING		0xF4
-#define BMP280_CONFIG			0xF5
-#define BMP280_DATA				0xF7
+#define BMP280_ID			0xD0
+#define BMP280_CALIBRATION	0x88
+#define BMP280_OVERSAMPLING	0xF4
+#define BMP280_CONFIG		0xF5
+#define BMP280_DATA			0xF7
 
 CBMP280::CBMP280()
 {
@@ -16,10 +15,7 @@ CBMP280::CBMP280()
     pressure = 0;
 }
 
-CBMP280::~CBMP280()
-{
-
-}
+CBMP280::~CBMP280() {}
 
 void CBMP280::init()
 {
@@ -33,7 +29,6 @@ void CBMP280::init()
     I2C.receive(BMP280_ADDRESS, I2CBuffer, 1);
     uint8_t ID = I2CBuffer[0];	
 
-
     //-------------------------------
     // CALIBRATION
     //-------------------------------
@@ -41,7 +36,6 @@ void CBMP280::init()
     I2C.transmit(BMP280_ADDRESS, I2CBuffer, 1);
     I2C.receive(BMP280_ADDRESS, I2CBuffer, 26);
     
-
     dig_T1  = (int16_t) I2CBuffer[1 ]<<8  | (int16_t) I2CBuffer[0 ];	//88 e 89
     dig_T2  = (int16_t) I2CBuffer[3 ]<<8  | (int16_t) I2CBuffer[2 ];	//8A e 8B
     dig_T3  = (int16_t) I2CBuffer[5 ]<<8  | (int16_t) I2CBuffer[4 ];	//8C e 8D
@@ -67,8 +61,6 @@ void CBMP280::init()
     I2CBuffer[0] = BMP280_OVERSAMPLING;
     I2CBuffer[1] = ctrl_meas;
     I2C.transmit(BMP280_ADDRESS, I2CBuffer, 2);		
-    //------------------------------
-
 
     //-------------------------------
     // CONFIG
@@ -80,7 +72,6 @@ void CBMP280::init()
     I2CBuffer[0] = BMP280_CONFIG;
     I2CBuffer[1] = config;
     I2C.transmit(BMP280_ADDRESS, I2CBuffer, 2);		
-    //------------------------------
 }
 
 float CBMP280::getTemperature()
@@ -129,10 +120,7 @@ double CBMP280::compensate_P_double(BMP280_S32_t adc_P)
 	var2 = (var2/4.0)+(((double)dig_P4) * 65536.0);
 	var1 = (((double)dig_P3) * var1 * var1 / 524288.0 + ((double)dig_P2) * var1) / 524288.0;
 	var1 = (1.0 + var1 / 32768.0)*((double)dig_P1);
-	if (var1 == 0.0)
-	{
-		return 0; // avoid exception caused by division by zero
-	}
+	if (var1 == 0.0) { return 0; } // avoids divide by zero
 	p = 1048576.0 - (double)adc_P;
 	p = (p - (var2 / 4096.0)) * 6250.0 / var1;
 	var1 = ((double)dig_P9) * p * p / 2147483648.0;
@@ -140,7 +128,6 @@ double CBMP280::compensate_P_double(BMP280_S32_t adc_P)
 	p = p + (var1 + var2 + ((double)dig_P7)) / 16.0;
 	return p;
 }
-//----------------------------------------------------------------------------------------
 
 void CBMP280::poll()
 {
@@ -151,8 +138,8 @@ void CBMP280::poll()
     I2C.receive(BMP280_ADDRESS, I2CBuffer, 6);
 
     int32_t press = ((((uint32_t)I2CBuffer[0 ]<<16) | ((uint32_t)I2CBuffer[1 ]<<8)  | ((uint32_t)I2CBuffer[2])) >> 4 );
-    int32_t temp = ((((uint32_t)I2CBuffer[3 ]<<16) | ((uint32_t)I2CBuffer[4 ]<<8)  | ((uint32_t)I2CBuffer[5])) >> 4);
+    int32_t temp  = ((((uint32_t)I2CBuffer[3 ]<<16) | ((uint32_t)I2CBuffer[4 ]<<8)  | ((uint32_t)I2CBuffer[5])) >> 4);
             
-    pressure = compensate_P_double(press);
+    pressure    = compensate_P_double(press) * 0.145f;
     temperature = compensate_T_double(temp);        
 }

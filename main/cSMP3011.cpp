@@ -8,19 +8,15 @@ extern "C"
 #include "cSMP3011.h"
 #include "CGlobalResources.h"
 
-
 #define SMP3011_ADDRESS 0x78
 
 cSMP3011::cSMP3011()
 {
-    pressure = 0;
+    pressure    = 0;
     temperature = 0;
 }
 
-cSMP3011::~cSMP3011()
-{
-
-}
+cSMP3011::~cSMP3011() {}
 
 void cSMP3011::init()
 {
@@ -36,7 +32,7 @@ void cSMP3011::poll()
         return;
     }
 
-    if((PressSensorBuffer[0]&0x20) == 0)   //Bit5 do status está em 0 significa que a conversão está pronta
+    if((PressSensorBuffer[0]&0x20) == 0)   // Bit5 do status está em 0 significa que a conversão está pronta
     {              
         //printf("Raw Data: %02X %02X %02X %02X %02X %02X\n", PressSensorBuffer[0], PressSensorBuffer[1], PressSensorBuffer[2], PressSensorBuffer[3], PressSensorBuffer[4], PressSensorBuffer[5]);
         
@@ -55,17 +51,10 @@ void cSMP3011::poll()
 
         //printf("Pressure: %f  Temperature: %f \n", pressurePercentage, temperaturePercentage);
         
-        pressure = pressurePercentage/1000.0f;
+        pressure    = pressurePercentage/1000.0f * 0.145f;
         temperature = temperaturePercentage;
     }
 }
 
-float cSMP3011::getPressure()
-{
-    return pressure;
-}
-
-float cSMP3011::getTemperature()
-{
-    return temperature;
-}
+float cSMP3011::getPressure()    { return pressure;    }
+float cSMP3011::getTemperature() { return temperature; }

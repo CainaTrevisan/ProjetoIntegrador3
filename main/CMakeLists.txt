@@ -6,6 +6,8 @@ idf_component_register(
         "cSMP3011.cpp" 
         "displaySSD1306.c" 
         "main.cpp"
+        "Button.cpp"
+        "Buzzer.cpp"
     INCLUDE_DIRS 
         "."
 )

@@ -14,23 +14,23 @@
 static const char *TAG = "SSD1306";
 
 //I2C Port Configuration for display
-#define I2C_DISPLAY_BUS_PORT     0
-#define I2C_DISPLAY_SDA          5
-#define I2C_DISPLAY_SCL          4
+#define I2C_DISPLAY_BUS_PORT  0
+#define I2C_DISPLAY_SDA       5
+#define I2C_DISPLAY_SCL       4
 
 //I2C Bus Handler and Configuration for display
 i2c_master_bus_handle_t i2c_display_bus = NULL;    
 i2c_master_bus_config_t display_bus_config = 
 {
-    .i2c_port = I2C_DISPLAY_BUS_PORT,
-    .sda_io_num = I2C_DISPLAY_SDA,
-    .scl_io_num = I2C_DISPLAY_SCL,
-    .clk_source = I2C_CLK_SRC_DEFAULT,
-    .glitch_ignore_cnt = 7,    
+    .i2c_port                     = I2C_DISPLAY_BUS_PORT,
+    .sda_io_num                   = I2C_DISPLAY_SDA,
+    .scl_io_num                   = I2C_DISPLAY_SCL,
+    .clk_source                   = I2C_CLK_SRC_DEFAULT,
+    .glitch_ignore_cnt            = 7,    
     .flags.enable_internal_pullup = true    
 };
 
-esp_lcd_panel_io_handle_t io_handle = NULL;
+esp_lcd_panel_io_handle_t     io_handle = NULL;
 esp_lcd_panel_io_i2c_config_t io_config = 
 {
     .dev_addr            = 0x3C,    
@@ -49,7 +49,6 @@ void displayInit()
     ESP_LOGI(TAG, "Install panel IO");
     ESP_ERROR_CHECK(i2c_new_master_bus(&display_bus_config, &i2c_display_bus));
     ESP_ERROR_CHECK(esp_lcd_new_panel_io_i2c(i2c_display_bus, &io_config, &io_handle));
-    
 
     ESP_LOGI(TAG, "Install SSD1306 panel driver");
     esp_lcd_panel_handle_t panel_handle = NULL;
@@ -67,7 +66,6 @@ void displayInit()
     ESP_ERROR_CHECK(esp_lcd_panel_reset(panel_handle));
     ESP_ERROR_CHECK(esp_lcd_panel_init(panel_handle));
     ESP_ERROR_CHECK(esp_lcd_panel_disp_on_off(panel_handle, true));
-    //------------------------------------------------
     
     //------------------------------------------------
     // LVGL Initialization
@@ -78,16 +76,16 @@ void displayInit()
 
     const lvgl_port_display_cfg_t disp_cfg = 
     {
-        .io_handle = io_handle,
-        .panel_handle = panel_handle,
-        .buffer_size = LCD_H_RES * LCD_V_RES,
+        .io_handle     = io_handle,
+        .panel_handle  = panel_handle,
+        .buffer_size   = LCD_H_RES * LCD_V_RES,
         .double_buffer = true,
-        .hres = LCD_H_RES,
-        .vres = LCD_V_RES,
-        .monochrome = true,
+        .hres          = LCD_H_RES,
+        .vres          = LCD_V_RES,
+        .monochrome    = true,
         .rotation = 
         {
-            .swap_xy = false,
+            .swap_xy  = false,
             .mirror_x = false,
             .mirror_y = false,
         }
@@ -96,5 +94,4 @@ void displayInit()
 
     /* Rotation of the screen */
     lv_disp_set_rotation(disp, LV_DISP_ROT_NONE);
-    //------------------------------------------------
 }

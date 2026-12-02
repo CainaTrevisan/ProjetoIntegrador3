@@ -16,9 +16,6 @@ public:
     void poll();
     float getPressure();
     float getTemperature();
-
-private:
-
 };
 
 #endif
