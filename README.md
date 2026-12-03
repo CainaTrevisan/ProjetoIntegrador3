@@ -1,47 +1,33 @@
- # Treinamento: Medidor de pressão com Sensor SMP3011, display OLED SSD1306 com ESP32 usando ESP-IDF 5.4.2 e LVGL
+# Aferidor de Pressão para Pneus
 
-## Sensor SMP3011  
+Projeto de um dispositivo portátil baseado em ESP32 para medir a pressão de pneus e apresentar o resultado ao usuário, com indicações visuais e sonoras.
 
-O **SMP3011** é um **sensor de pressão** que se comunica via protocolo **I²C**.  
+![Aferidor de Pressão](aferidor_pressao.jpg)
 
-### 🔑 Características principais  
-- Leitura de temperatura e pressão
-- Conversor Analógico-Digital (**ADC**) de **24 bits** para **pressão**  
-- Conversor Analógico-Digital (**ADC**) de **16 bits** para **temperatura**  
+## Funcionalidades
 
----
+- Medição de pressão com sensores BMP280 e SMP3011.
+- Exibição das leituras em display.
+- Comparação com limites configurados.
+- Alerta sonoro quando a pressão está fora dos limites.
+- Controle por botões e desligamento automático após tempo sem interação.
 
-## Display SSD1306
+## Componentes principais
 
-O **SSD1306** é um **display OLED** que se comunica via protocolo **I²C**.  
+- ESP32
+- Sensor de pressão SMP3011 (500 kPa)
+- Sensor barométrico BMP280
+- Display OLED
+- LED e buzzer
 
-### 🔑 Características principais  
-- Monocromático
-- Resolução (LxA) 128x64
+## Tecnologias
 
+C/C++ e ESP-IDF.
 
-## Hardware  e conexões com ESP32
-  
-O sensor de pressão e o display OLED estão ligados em portas I2C diferentes do ESP32.
-* Porta I2C0:
-  - SDA: 5
-  - SCL: 4
-  - Frequencia: 400KHz
-  - Conectado ao display SSD1306
+## Equipe
 
-* Porta I2C1:
-  - SDA: 33
-  - SCL: 32
-  - Frequencia: 400KHz
-  - Conectado ao SMP3011
+- Pedro Augusto da Paixão Borzani
+- Thiago Martins Araújo
+- Cainã Costa Trevisan
 
-* Led de Status
-  - Led azul para indicar status no GPIO16 
-
-## Software C/C++
-
-Nesta versão foi criada uma classe I2C do ESP32.  
-A intenção desta alteração é permitir o compartilhamento do I2C com outros dispositivos.  
-O recurso de I2C é instanciado em CGlobalResources.cpp , de forma a deixar o objeto global.  
-O SMP3011 usa o objeto I2C para transmitir e receber dados.  
-
+## Projeto Integrador III — Curso de Sistemas Embarcados, Faculdade de Tecnologia de Jundiaí (Fatec Jundiaí), 2026.
