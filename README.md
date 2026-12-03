@@ -2,7 +2,7 @@
 
 Projeto de um dispositivo portátil baseado em ESP32 para medir a pressão de pneus e apresentar o resultado ao usuário, com indicações visuais e sonoras.
 
-![Aferidor de Pressão](aferidor_pressao.jpg)
+![Aferidor de Pressão](aferidor_pressao.png)
 
 ## Funcionalidades
 
