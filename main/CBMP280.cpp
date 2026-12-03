@@ -1,5 +1,4 @@
 #include "CBMP280.h"
-#include "CGlobalResources.h"
 
 #define BMP280_ADDRESS		0x76
 
@@ -69,15 +68,8 @@ CBMP280::CBMP280(CI2C &i2c) : i2c(i2c)
     i2c.transmit(BMP280_ADDRESS, I2CBuffer, 2);
 }
 
-float CBMP280::getTemperature()
-{    
-    return temperature;
-}
-
-float CBMP280::getPressure()
-{
-    return pressure/1000.0f;
-}
+float CBMP280::getTemperature() { return temperature;      }
+float CBMP280::getPressure()    { return pressure/1000.0f; }
 
 /*
 	Data convertion copied from datasheet:
@@ -134,7 +126,7 @@ void CBMP280::poll()
 
     int32_t press = ((((uint32_t)I2CBuffer[0 ]<<16) | ((uint32_t)I2CBuffer[1 ]<<8)  | ((uint32_t)I2CBuffer[2])) >> 4 );
     int32_t temp  = ((((uint32_t)I2CBuffer[3 ]<<16) | ((uint32_t)I2CBuffer[4 ]<<8)  | ((uint32_t)I2CBuffer[5])) >> 4);
-            
-    pressure    = compensate_P_double(press) * 0.145f;
+
     temperature = compensate_T_double(temp);        
+    pressure    = compensate_P_double(press) * 0.145f;
 }

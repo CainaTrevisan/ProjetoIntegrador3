@@ -3,16 +3,17 @@
 #include "freertos/FreeRTOS.h"
 #include "driver/gpio.h"  
 #include <cstdint>
+#include <atomic>
 
 class Button
 {
 private:
-    bool on;
+    std::atomic<bool> on{false};
     gpio_num_t pin;
     static constexpr uint32_t TIMEOUT_MS = 30000;
-    TickType_t lastPress;
+    std::atomic<TickType_t> lastPress{0};
 
-    static void onClick(void *buttonHandle, void *usrData);
+    void onClick();
 
 public:
     Button(gpio_num_t pin); 

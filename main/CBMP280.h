@@ -24,7 +24,7 @@ private:
     int16_t  dig_P7;
     int16_t  dig_P8;
     int16_t  dig_P9;
-    BMP280_S32_t t_fine;
+    BMP280_S32_t t_fine = 0;
 
 public:
     CBMP280(CI2C &i2c);

@@ -10,11 +10,8 @@ extern "C"
 
 #define I2C_SENSOR_BUS_PORT 1
 
-CI2C::CI2C()
+CI2C::CI2C(gpio_num_t sda, gpio_num_t scl) : sda(sda), scl(scl) 
 {
-    sda = gpio_num_t::GPIO_NUM_33;
-    scl = gpio_num_t::GPIO_NUM_32;
-
     //I2C Bus Handler and Configuration for sensor
     bus = NULL;    
     i2c_master_bus_config_t sensor_bus_config = 

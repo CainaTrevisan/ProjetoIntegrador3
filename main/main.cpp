@@ -16,7 +16,6 @@ extern "C"
 #include "CBMP280.h"
 #include "button.h"
 #include "buzzer.h"
-#include "CGlobalResources.h"
 
 #define LED_PIN  gpio_num_t::GPIO_NUM_16  
 
@@ -26,20 +25,8 @@ extern "C"
 #define P_HYST         0.2f
 #define T_HYST         0.2f
 
-//  PROTOTYPES
-void sensorSMP3011Task (void *pvParameters);
-void sensorBMP280Task  (void *pvParameters);
+//  PROTOTYPE
 void statusLedTask     (void *pvParameters);
-
-/**
- * @brief Entry point of the application.
- *
- * This function configures the I2C master mode and scans the bus for devices.
- * The bus is configured to use GPIO 5 for SDA and GPIO 4 for SCL, and the
- * clock speed is set to 100000 Hz. The scan starts from address 1 and goes
- * to address 126 (inclusive). If a device is found at an address, a message
- * is printed to the console with the address of the device.
- */
 
 static void updateAlarm(bool on, cSMP3011 &smp, CBMP280 &bmp, Buzzer &buzzer)
 {
@@ -59,9 +46,9 @@ static void updateAlarm(bool on, cSMP3011 &smp, CBMP280 &bmp, Buzzer &buzzer)
 static lv_obj_t *createLabel(lv_obj_t *parent, lv_coord_t y)
 {
     lv_obj_t *lbl = lv_label_create(parent);
-    lv_label_set_text(lbl, "");                 // filled in by the main loop
+    lv_label_set_text(lbl, "");             
     lv_obj_set_width(lbl, LCD_H_RES);
-    lv_obj_align(lbl, LV_ALIGN_TOP_MID, 0, y);  // replaces the extra set_y()
+    lv_obj_align(lbl, LV_ALIGN_TOP_MID, 0, y);  
     return lbl;
 }
 
@@ -70,11 +57,11 @@ extern "C" void app_main()
     //------------------------------------------------
     // Initialization
     //------------------------------------------------
-    CI2C      i2c;
-    cSMP3011  smp(i2c);
-    CBMP280   bmp(i2c);
+    CI2C      i2c(gpio_num_t::GPIO_NUM_33, gpio_num_t::GPIO_NUM_32);
     Button    button(gpio_num_t::GPIO_NUM_25);
     Buzzer    buzzer(gpio_num_t::GPIO_NUM_26);
+    cSMP3011  smp(i2c);
+    CBMP280   bmp(i2c);
 
     //------------------------------------------------
     // Status LED

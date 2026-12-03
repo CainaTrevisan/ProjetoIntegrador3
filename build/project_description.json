@@ -1,7 +1,7 @@
 {
     "version":            "1.3",
     "project_name":       "template-app",
-    "project_version":    "152e922-dirty",
+    "project_version":    "2b2f161-dirty",
     "project_path":       "C:/Users/Administrador/Documents/ProjetoIntegrador3",
     "idf_path":           "C:/esp/v6.1/esp-idf",
     "build_dir":          "C:/Users/Administrador/Documents/ProjetoIntegrador3/build",
@@ -1930,7 +1930,7 @@
             "managed_reqs": [],
             "managed_priv_reqs": [ "espressif__button", "espressif__esp_lvgl_port", "lvgl__lvgl" ],
             "file": "C:/Users/Administrador/Documents/ProjetoIntegrador3/build/esp-idf/main/libmain.a",
-            "sources": [ "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/CBMP280.cpp", "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/CGlobalResources.cpp", "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/CI2C.cpp", "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/cSMP3011.cpp", "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/displaySSD1306.c", "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/main.cpp", "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/button.cpp", "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/buzzer.cpp" ],
+            "sources": [ "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/CBMP280.cpp", "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/CI2C.cpp", "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/cSMP3011.cpp", "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/displaySSD1306.c", "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/main.cpp", "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/button.cpp", "C:/Users/Administrador/Documents/ProjetoIntegrador3/main/buzzer.cpp" ],
             "include_dirs": [ "." ]
         },
         "mbedtls": {
