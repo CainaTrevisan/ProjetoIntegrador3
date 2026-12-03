@@ -18,10 +18,10 @@ extern "C"
 #include "buzzer.h"
 #include "CGlobalResources.h"
 
-#define LED_PIN     gpio_num_t::GPIO_NUM_16  
+#define LED_PIN  gpio_num_t::GPIO_NUM_16  
 
-#define P1_MAX_KPA     1.0f
-#define P2_MAX_KPA    14.0f
+#define P1_MAX_PSI     1.0f
+#define P2_MAX_PSI    14.0f
 #define TEMP_MAX_C    40.0f
 #define P_HYST         0.2f
 #define T_HYST         0.2f
@@ -30,12 +30,6 @@ extern "C"
 void sensorSMP3011Task (void *pvParameters);
 void sensorBMP280Task  (void *pvParameters);
 void statusLedTask     (void *pvParameters);
-
-// GLOBAL VARIABLES
-cSMP3011    SMP3011;
-CBMP280     BMP280;
-Button Button(gpio_num_t::GPIO_NUM_25);
-Buzzer Buzzer(gpio_num_t::GPIO_NUM_26);
 
 /**
  * @brief Entry point of the application.
@@ -47,41 +41,46 @@ Buzzer Buzzer(gpio_num_t::GPIO_NUM_26);
  * is printed to the console with the address of the device.
  */
 
-static void updateAlarm(bool on)
+static void updateAlarm(bool on, cSMP3011 &smp, CBMP280 &bmp, Buzzer &buzzer)
 {
     static bool alarm = false;
 
     float p = alarm ? P_HYST : 0.0f;
     float t = alarm ? T_HYST : 0.0f;
 
-    alarm = on && (SMP3011.getPressure()    > P1_MAX_KPA - p ||
-                   BMP280.getPressure()     > P2_MAX_KPA - p ||
-                   SMP3011.getTemperature() > TEMP_MAX_C - t ||
-                   BMP280.getTemperature()  > TEMP_MAX_C - t);
+    alarm = on && (smp.getPressure()    > P1_MAX_PSI - p ||
+                   bmp.getPressure()    > P2_MAX_PSI - p ||
+                   smp.getTemperature() > TEMP_MAX_C - t ||
+                   bmp.getTemperature() > TEMP_MAX_C - t);
 
-    Buzzer.set(alarm);
+    buzzer.set(alarm);
+}
+
+static lv_obj_t *createLabel(lv_obj_t *parent, lv_coord_t y)
+{
+    lv_obj_t *lbl = lv_label_create(parent);
+    lv_label_set_text(lbl, "");                 // filled in by the main loop
+    lv_obj_set_width(lbl, LCD_H_RES);
+    lv_obj_align(lbl, LV_ALIGN_TOP_MID, 0, y);  // replaces the extra set_y()
+    return lbl;
 }
 
 extern "C" void app_main() 
 {
     //------------------------------------------------
+    // Initialization
+    //------------------------------------------------
+    CI2C      i2c;
+    cSMP3011  smp(i2c);
+    CBMP280   bmp(i2c);
+    Button    button(gpio_num_t::GPIO_NUM_25);
+    Buzzer    buzzer(gpio_num_t::GPIO_NUM_26);
+
+    //------------------------------------------------
     // Status LED
     //------------------------------------------------
     gpio_set_direction(LED_PIN, GPIO_MODE_OUTPUT);
-    gpio_set_direction(LED_PIN, GPIO_MODE_INPUT);
     xTaskCreate(statusLedTask, "statusLedTask", 4096, NULL, 1, NULL);
-
-    //------------------------------------------------
-    // Initialization
-    //------------------------------------------------
-    Button.init();
-    Buzzer.init();
-    I2C.init();
-    SMP3011.init();
-    BMP280.init();
-
-    xTaskCreate(sensorSMP3011Task, "sensorSMP3011Task", 4096, NULL, 1, NULL);
-    xTaskCreate(sensorBMP280Task,  "sensorBMP280Task",  4096, NULL, 1, NULL);
 
     //------------------------------------------------
     // LVGL
@@ -89,34 +88,15 @@ extern "C" void app_main()
     displayInit();
     
     //------------------------------------------------
-    // Create a Label
+    // Create Labels
     //------------------------------------------------
     lvgl_port_lock(portMAX_DELAY);
     lv_obj_t *scr = lv_disp_get_scr_act(NULL);
         
-    lv_obj_t *lblPressure = lv_label_create(scr);    
-    lv_label_set_text_fmt(lblPressure, "P: %5.1f", SMP3011.getPressure());    
-    lv_obj_set_width(lblPressure, LCD_H_RES);
-    lv_obj_align(lblPressure, LV_ALIGN_TOP_MID, 0, 0);    
-    lv_obj_set_y(lblPressure, 0);
-
-    lv_obj_t *lblTemperature = lv_label_create(scr);    
-    lv_label_set_text_fmt(lblTemperature, "T: %3.0f", SMP3011.getTemperature());    
-    lv_obj_set_width(lblTemperature, LCD_H_RES);
-    lv_obj_align(lblTemperature, LV_ALIGN_TOP_MID, 0, 0);    
-    lv_obj_set_y(lblTemperature, 16);
-
-    lv_obj_t *lblPressure2 = lv_label_create(scr);    
-    lv_label_set_text_fmt(lblPressure2, "P: %5.1f", BMP280.getPressure());    
-    lv_obj_set_width(lblPressure2, LCD_H_RES);
-    lv_obj_align(lblPressure2, LV_ALIGN_TOP_MID, 0, 0);    
-    lv_obj_set_y(lblPressure2, 32);
-
-    lv_obj_t *lblTemperature2 = lv_label_create(scr);    
-    lv_label_set_text_fmt(lblTemperature2, "T: %3.0f", BMP280.getTemperature());    
-    lv_obj_set_width(lblTemperature2, LCD_H_RES);
-    lv_obj_align(lblTemperature2, LV_ALIGN_TOP_MID, 0, 0);    
-    lv_obj_set_y(lblTemperature2, 48);    
+    lv_obj_t *lblPressure     = createLabel(scr, 0);
+    lv_obj_t *lblTemperature  = createLabel(scr, 16);
+    lv_obj_t *lblPressure2    = createLabel(scr, 32);
+    lv_obj_t *lblTemperature2 = createLabel(scr, 48);
 
     lv_obj_t *lblOff = lv_label_create(scr);
     lv_label_set_text(lblOff, "OFF");
@@ -126,8 +106,13 @@ extern "C" void app_main()
 
     while(1)
     {
-        bool on = Button.isOn();
-        updateAlarm(on);
+        bool on = button.isOn();
+        if (on) {
+            smp.poll();
+            bmp.poll();
+        }
+        updateAlarm(on, smp, bmp, buzzer);
+
         lv_obj_t *readings[] = {lblPressure, lblTemperature, lblPressure2, lblTemperature2};
 
         lvgl_port_lock(0);
@@ -139,10 +124,10 @@ extern "C" void app_main()
 
         if (on) {
             lv_obj_add_flag(lblOff, LV_OBJ_FLAG_HIDDEN);
-            lv_label_set_text_fmt(lblPressure,     "P1: %5.1f PSI", SMP3011.getPressure());
-            lv_label_set_text_fmt(lblTemperature,  "T1: %3.0f oC",  SMP3011.getTemperature());
-            lv_label_set_text_fmt(lblPressure2,    "P2: %5.1f PSI", BMP280.getPressure());
-            lv_label_set_text_fmt(lblTemperature2, "T2: %3.0f oC",  BMP280.getTemperature());
+            lv_label_set_text_fmt(lblPressure,     "P1: %5.1f PSI", smp.getPressure());
+            lv_label_set_text_fmt(lblTemperature,  "T1: %3.0f oC",  smp.getTemperature());
+            lv_label_set_text_fmt(lblPressure2,    "P2: %5.1f PSI", bmp.getPressure());
+            lv_label_set_text_fmt(lblTemperature2, "T2: %3.0f oC",  bmp.getTemperature());
         } else {
             lv_obj_clear_flag(lblOff, LV_OBJ_FLAG_HIDDEN);
         }
@@ -150,24 +135,6 @@ extern "C" void app_main()
         lvgl_port_unlock();
         vTaskDelay(pdMS_TO_TICKS(100));
     }    
-}
-
-void sensorSMP3011Task(void *pvParameters) 
-{
-    while(1)
-    {
-        if (Button.isOn()) SMP3011.poll(); 
-        vTaskDelay(1/portTICK_PERIOD_MS);
-    }
-}
-
-void sensorBMP280Task(void *pvParameters) 
-{
-    while(1)
-    {
-        if (Button.isOn()) BMP280.poll();
-        vTaskDelay(1/portTICK_PERIOD_MS);
-    }
 }
 
 void statusLedTask(void *pvParameters) 

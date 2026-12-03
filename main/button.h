@@ -1,6 +1,3 @@
-#ifndef BUTTON_H
-#define BUTTON_H
-
 #pragma once
 
 #include "freertos/FreeRTOS.h"
@@ -18,10 +15,6 @@ private:
     static void onClick(void *buttonHandle, void *usrData);
 
 public:
-    Button(gpio_num_t pin) : pin(pin) {}
-    void init();
+    Button(gpio_num_t pin); 
     bool isOn();
-
 };
-
-#endif

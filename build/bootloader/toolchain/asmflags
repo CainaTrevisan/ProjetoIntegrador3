@@ -1,4 +1,4 @@
-"-specs=C:/Users/Administrador/Documents/TreinamentoESP32_Medidor-MUTEX/build/bootloader/specs/picolibc.specs"
+"-specs=C:/Users/Administrador/Documents/ProjetoIntegrador3/build/bootloader/specs/picolibc.specs"
 -Wno-frame-address
 -mlongcalls
 -fno-builtin-memcpy

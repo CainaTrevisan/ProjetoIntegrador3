@@ -9,32 +9,27 @@
 #define BMP280_CONFIG		0xF5
 #define BMP280_DATA			0xF7
 
-CBMP280::CBMP280()
+CBMP280::CBMP280(CI2C &i2c) : i2c(i2c)
 {
     temperature = 0;
     pressure = 0;
-}
 
-CBMP280::~CBMP280() {}
-
-void CBMP280::init()
-{
     uint8_t I2CBuffer[26];	
 
     //-------------------------------
     // ID
     //-------------------------------
     I2CBuffer[0] = BMP280_ID;
-    I2C.transmit(BMP280_ADDRESS, I2CBuffer, 1);
-    I2C.receive(BMP280_ADDRESS, I2CBuffer, 1);
+    i2c.transmit(BMP280_ADDRESS, I2CBuffer, 1);
+    i2c.receive(BMP280_ADDRESS, I2CBuffer, 1);
     uint8_t ID = I2CBuffer[0];	
 
     //-------------------------------
     // CALIBRATION
     //-------------------------------
     I2CBuffer[0] = BMP280_CALIBRATION;
-    I2C.transmit(BMP280_ADDRESS, I2CBuffer, 1);
-    I2C.receive(BMP280_ADDRESS, I2CBuffer, 26);
+    i2c.transmit(BMP280_ADDRESS, I2CBuffer, 1);
+    i2c.receive(BMP280_ADDRESS, I2CBuffer, 26);
     
     dig_T1  = (int16_t) I2CBuffer[1 ]<<8  | (int16_t) I2CBuffer[0 ];	//88 e 89
     dig_T2  = (int16_t) I2CBuffer[3 ]<<8  | (int16_t) I2CBuffer[2 ];	//8A e 8B
@@ -60,7 +55,7 @@ void CBMP280::init()
 
     I2CBuffer[0] = BMP280_OVERSAMPLING;
     I2CBuffer[1] = ctrl_meas;
-    I2C.transmit(BMP280_ADDRESS, I2CBuffer, 2);		
+    i2c.transmit(BMP280_ADDRESS, I2CBuffer, 2);		
 
     //-------------------------------
     // CONFIG
@@ -71,7 +66,7 @@ void CBMP280::init()
 
     I2CBuffer[0] = BMP280_CONFIG;
     I2CBuffer[1] = config;
-    I2C.transmit(BMP280_ADDRESS, I2CBuffer, 2);		
+    i2c.transmit(BMP280_ADDRESS, I2CBuffer, 2);
 }
 
 float CBMP280::getTemperature()
@@ -134,8 +129,8 @@ void CBMP280::poll()
     uint8_t I2CBuffer[6];	
 
     I2CBuffer[0] = BMP280_DATA;
-    I2C.transmit(BMP280_ADDRESS, I2CBuffer, 1);
-    I2C.receive(BMP280_ADDRESS, I2CBuffer, 6);
+    i2c.transmit(BMP280_ADDRESS, I2CBuffer, 1);
+    i2c.receive(BMP280_ADDRESS, I2CBuffer, 6);
 
     int32_t press = ((((uint32_t)I2CBuffer[0 ]<<16) | ((uint32_t)I2CBuffer[1 ]<<8)  | ((uint32_t)I2CBuffer[2])) >> 4 );
     int32_t temp  = ((((uint32_t)I2CBuffer[3 ]<<16) | ((uint32_t)I2CBuffer[4 ]<<8)  | ((uint32_t)I2CBuffer[5])) >> 4);

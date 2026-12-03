@@ -5,8 +5,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-void Button::init()
-{
+Button::Button(gpio_num_t pin) : pin(pin) {
     button_config_t btnCfg = {};
 
     button_gpio_config_t gpioCfg = {};

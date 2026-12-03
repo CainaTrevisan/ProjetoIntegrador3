@@ -10,24 +10,18 @@ extern "C"
 
 #define SMP3011_ADDRESS 0x78
 
-cSMP3011::cSMP3011()
+cSMP3011::cSMP3011(CI2C &i2c) : i2c(i2c)
 {
     pressure    = 0;
     temperature = 0;
-}
-
-cSMP3011::~cSMP3011() {}
-
-void cSMP3011::init()
-{
     uint8_t PressSensorCommand = 0xAC;  //Comando para iniciar conversor ADC
-    I2C.transmit(SMP3011_ADDRESS, (uint8_t *)(&PressSensorCommand), 1); 
+    i2c.transmit(SMP3011_ADDRESS, (uint8_t *)(&PressSensorCommand), 1); 
 }
 
 void cSMP3011::poll()
 {
     uint8_t PressSensorBuffer[6];
-    if( !I2C.receive(SMP3011_ADDRESS, (uint8_t *)(&PressSensorBuffer), sizeof(PressSensorBuffer)))
+    if( !i2c.receive(SMP3011_ADDRESS, (uint8_t *)(&PressSensorBuffer), sizeof(PressSensorBuffer)))
     {
         return;
     }
@@ -37,7 +31,7 @@ void cSMP3011::poll()
         //printf("Raw Data: %02X %02X %02X %02X %02X %02X\n", PressSensorBuffer[0], PressSensorBuffer[1], PressSensorBuffer[2], PressSensorBuffer[3], PressSensorBuffer[4], PressSensorBuffer[5]);
         
         uint8_t PressSensorCommand = 0xAC;  //Comando para iniciar conversor ADC
-        I2C.transmit(SMP3011_ADDRESS, (uint8_t *)(&PressSensorCommand), 1); 
+        i2c.transmit(SMP3011_ADDRESS, (uint8_t *)(&PressSensorCommand), 1); 
 
         float pressurePercentage = (((uint32_t)PressSensorBuffer[1]<<16)|((uint32_t)PressSensorBuffer[2]<<8)|((uint32_t)PressSensorBuffer[3]));        
         pressurePercentage = (pressurePercentage / 16777215.0f);        

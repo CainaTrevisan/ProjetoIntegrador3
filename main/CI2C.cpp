@@ -9,30 +9,28 @@ extern "C"
 }
 
 #define I2C_SENSOR_BUS_PORT 1
-#define I2C_SENSOR_SDA      gpio_num_t::GPIO_NUM_33
-#define I2C_SENSOR_SCL      gpio_num_t::GPIO_NUM_32
 
-//I2C Bus Handler and Configuration for sensor
-i2c_master_bus_handle_t i2c_sensor_bus = NULL;    
-i2c_master_bus_config_t sensor_bus_config = 
+CI2C::CI2C()
 {
-    .i2c_port          = I2C_SENSOR_BUS_PORT,    
-    .sda_io_num        = I2C_SENSOR_SDA,
-    .scl_io_num        = I2C_SENSOR_SCL,
-    .clk_source        = I2C_CLK_SRC_DEFAULT,
-    .glitch_ignore_cnt = 7,    
-    .flags
+    sda = gpio_num_t::GPIO_NUM_33;
+    scl = gpio_num_t::GPIO_NUM_32;
+
+    //I2C Bus Handler and Configuration for sensor
+    bus = NULL;    
+    i2c_master_bus_config_t sensor_bus_config = 
     {
-        .enable_internal_pullup = true,
-    }
-};
+        .i2c_port          = I2C_SENSOR_BUS_PORT,    
+        .sda_io_num        = sda,
+        .scl_io_num        = scl,
+        .clk_source        = I2C_CLK_SRC_DEFAULT,
+        .glitch_ignore_cnt = 7,    
+        .flags =
+        {
+            .enable_internal_pullup = true,
+        }
+    };
 
-CI2C::CI2C() {}
-CI2C::~CI2C() {}
-
-void CI2C::init()
-{
-    ESP_ERROR_CHECK(i2c_new_master_bus(&sensor_bus_config, &i2c_sensor_bus));
+    ESP_ERROR_CHECK(i2c_new_master_bus(&sensor_bus_config, &bus));
 }
 
 bool CI2C::transmit(uint8_t address, uint8_t *buffer, uint32_t length)
@@ -50,7 +48,7 @@ bool CI2C::transmit(uint8_t address, uint8_t *buffer, uint32_t length)
         }
     };
 
-    i2c_master_bus_add_device(i2c_sensor_bus, &i2c_config, &i2c_handle);       
+    i2c_master_bus_add_device(bus, &i2c_config, &i2c_handle);       
     bool ret = i2c_master_transmit(i2c_handle, buffer, length, 20) == ESP_OK;
     i2c_master_bus_rm_device(i2c_handle);
     
@@ -72,7 +70,7 @@ bool CI2C::receive(uint8_t address, uint8_t *buffer, uint32_t length)
         }
     };
 
-    i2c_master_bus_add_device(i2c_sensor_bus, &i2c_config, &i2c_handle);       
+    i2c_master_bus_add_device(bus, &i2c_config, &i2c_handle);       
     bool ret = i2c_master_receive(i2c_handle, buffer, length, 20) == ESP_OK;
     i2c_master_bus_rm_device(i2c_handle);
 

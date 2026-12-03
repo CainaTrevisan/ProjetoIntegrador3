@@ -18,8 +18,8 @@ end
 
 # Load bootloader symbols
 set confirm off
-    add-symbol-file C:/Users/Administrador/Documents/TreinamentoESP32_Medidor-MUTEX/build/bootloader/bootloader.elf
+    add-symbol-file C:/Users/Administrador/Documents/ProjetoIntegrador3/build/bootloader/bootloader.elf
 set confirm on
 
 # Load application symbols
-file C:/Users/Administrador/Documents/TreinamentoESP32_Medidor-MUTEX/build/template-app.elf
+file C:/Users/Administrador/Documents/ProjetoIntegrador3/build/template-app.elf
